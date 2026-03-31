@@ -9,17 +9,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lớp Data Access Object (DAO) quản lý các hoạt động với bảng Users
- * Cung cấp các phương thức CRUD: Create, Read, Update, Delete
+ * DAO quản lý bảng Users - CRUD (Create, Read, Update, Delete)
+ * Xử lý tất cả thao tác database với user account
  */
 public class UserDao {
 
-    //  CREATE: Thêm người dùng mới
-    /**
-     * Thêm người dùng mới vào database
-     * @param user Đối tượng User cần thêm
-     * @return true nếu thêm thành công, false nếu thất bại
-     */
+    // THÊM NGƯỜI DÙNG - Thêm user mới vào database
     public boolean addUser(User user) {
         String sql = "INSERT INTO users (username, password, role, fullname, phone, department, status) " +
                      "VALUES (?, ?, ?, ?, ?, ?, ?)";
@@ -43,10 +38,8 @@ public class UserDao {
         }
     }
 
-    //  READ: Lấy thông tin người dùng
-    /**
-     * Lấy người dùng theo ID
-     */
+    // LẤY THÔNG TIN - Các hàm lấy user theo điều kiện khác nhau
+    // Lấy user theo ID
     public User getUserById(int id) {
         String sql = "SELECT * FROM users WHERE id = ?";
 
@@ -65,9 +58,7 @@ public class UserDao {
         return null;
     }
 
-    /**
-     * Lấy người dùng theo username
-     */
+    // Lấy user theo username (để check tồn tại, đăng nhập)
     public User getUserByUsername(String username) {
         String sql = "SELECT * FROM users WHERE username = ?";
         
@@ -86,9 +77,7 @@ public class UserDao {
         return null;
     }
 
-    /**
-     * Lấy tất cả người dùng
-     */
+    // Lấy tất cả users có trong database, sắp xếp mới nhất trước
     public List<User> getAllUsers() {
         List<User> users = new ArrayList<>();
         String sql = "SELECT * FROM users ORDER BY created_date DESC";
@@ -106,9 +95,7 @@ public class UserDao {
         return users;
     }
 
-    /**
-     * Lấy tất cả người dùng theo vai trò
-     */
+    // Lấy users theo vai trò cụ thể (để filter, phân công)
     public List<User> getUsersByRole(String role) {
         List<User> users = new ArrayList<>();
         String sql = "SELECT * FROM users WHERE role = ? ORDER BY created_date DESC";
@@ -128,17 +115,13 @@ public class UserDao {
         return users;
     }
 
-    /**
-     * Lấy tất cả nhân viên hỗ trợ (SUPPORT_STAFF)
-     */
+    // Lấy tất cả support staff (wrapper để dễ dùng)
     public List<User> getAllSupportStaff() {
         return getUsersByRole("SUPPORT_STAFF");
     }
 
     //  UPDATE: Cập nhật thông tin người dùng
-    /**
-     * Cập nhật thông tin người dùng
-     */
+    // Cập nhật hồ sơ user (không thay username, password, role)
     public boolean updateUser(User user) {
         String sql = "UPDATE users SET fullname = ?, phone = ?, department = ?, status = ? WHERE id = ?";
         
@@ -159,9 +142,7 @@ public class UserDao {
         }
     }
 
-    /**
-     * Đổi mật khẩu người dùng
-     */
+    // Đổi mật khẩu user - chỉ update cột password
     public boolean changePassword(int userId, String newPassword) {
         String sql = "UPDATE users SET password = ? WHERE id = ?";
         
@@ -179,9 +160,7 @@ public class UserDao {
         }
     }
 
-    /**
-     * Cập nhật trạng thái người dùng
-     */
+    // Cập nhật trạng thái tài khoản (ACTIVE/INACTIVE)
     public boolean updateStatus(int userId, String status) {
         String sql = "UPDATE users SET status = ? WHERE id = ?";
         
@@ -199,36 +178,14 @@ public class UserDao {
         }
     }
 
-    //  DELETE: Xóa người dùng
-    /**
-     * Xóa người dùng theo ID
-     */
-    public boolean deleteUser(int id) {
-        String sql = "DELETE FROM users WHERE id = ?";
-        
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
-            stmt.setInt(1, id);
-            int rowsDeleted = stmt.executeUpdate();
-            return rowsDeleted > 0;
-        } catch (SQLException e) {
-            System.out.println(" Lỗi xóa người dùng: " + e.getMessage());
-            return false;
-        }
-    }
 
-    //  KIỂM TRA
-    /**
-     * Kiểm tra username đã tồn tại chưa
-     */
+    //  KIỂM TRA - Các hàm kiểm tra điều kiện
+    // Kiểm tra username đã tồn tại chưa (check trùng lặp)
     public boolean usernameExists(String username) {
         return getUserByUsername(username) != null;
     }
 
-    /**
-     * Kiểm tra tổng số người dùng
-     */
+    // Lấy tổng số user
     public int getTotalUsers() {
         String sql = "SELECT COUNT(*) as total FROM users";
         
@@ -245,10 +202,9 @@ public class UserDao {
         return 0;
     }
 
-    //  PHƯƠNG THỨC HỖ TRỢ
-    /**
-     * Ánh xạ ResultSet thành đối tượng User
-     */
+    //  PHƯƠNG THỨC HỖ TRỢ - Helper method
+    // Ánh xạ ResultSet thành đối tượng User
+    // Mục đích: tái sử dụng logic convert SQL -> Java object
     private User mapResultSetToUser(ResultSet rs) throws SQLException {
         int id = rs.getInt("id");
         String username = rs.getString("username");
@@ -268,5 +224,3 @@ public class UserDao {
         return new User(id, username, password, role, fullname, phone, department, status, createdDate);
     }
 }
-
-

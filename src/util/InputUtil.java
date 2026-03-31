@@ -5,204 +5,193 @@ import java.time.format.DateTimeFormatter;
 import java.util.Scanner;
 import java.io.Console;
 
-/**
- * Lớp tiện ích để nhận input từ người dùng
- * Cung cấp các phương thức đơn giản để đọc dữ liệu từ console
- */
+// Lớp tiện ích nhập dữ liệu: quản lý nhập liệu từ bàn phím và validation
+// Mục đích: tập trung xử lý input, giảm lặp code, đảm bảo dữ liệu hợp lệ
 public class InputUtil {
     private static Scanner scanner = new Scanner(System.in);
 
-    //  NHẬP SỐ NGUYÊN
-    /**
-     * Nhập số nguyên từ người dùng
-     * @param prompt Thông điệp nhắc nhở
-     * @return Số nguyên đã nhập
-     */
+    // Nhập số nguyên - lặp lại nếu nhập sai định dạng
     public static int inputInt(String prompt) {
         while (true) {
             try {
                 System.out.print(prompt);
-                String input = scanner.nextLine().trim();
-                return Integer.parseInt(input);
+                return Integer.parseInt(scanner.nextLine().trim());
             } catch (NumberFormatException e) {
-                System.out.println("Lỗi: Vui lòng nhập một số nguyên hợp lệ!");
+                System.out.println("Lỗi: Nhập số nguyên!");
             }
         }
     }
 
+    // Nhập số nguyên dương (> 0)
     public static int inputPositiveInt(String prompt) {
         while (true) {
             int num = inputInt(prompt);
-            if (num > 0) {
-                return num;
-            }
-            System.out.println("Lỗi: Vui lòng nhập một số dương!");
+            if (num > 0) return num;
+            System.out.println("Lỗi: Nhập số dương!");
         }
     }
 
+    // Nhập số không âm (>= 0)
     public static int inputNonNegativeInt(String prompt) {
         while (true) {
             int num = inputInt(prompt);
-            if (num >= 0) {
-                return num;
-            }
-            System.out.println("Lỗi: Vui lòng nhập số từ 0 trở lên!");
+            if (num >= 0) return num;
+            System.out.println("Lỗi: Nhập số từ 0 trở lên!");
         }
     }
 
-    //  NHẬP SỐ THẬP PHÂN
-    public static double inputDouble(String prompt) {
+    // Nhập số thập phân dương (> 0)
+    public static double inputPositiveDouble(String prompt) {
         while (true) {
             try {
                 System.out.print(prompt);
-                String input = scanner.nextLine().trim();
-                return Double.parseDouble(input);
+                double num = Double.parseDouble(scanner.nextLine().trim());
+                if (num > 0) return num;
+                System.out.println("Lỗi: Nhập số dương!");
             } catch (NumberFormatException e) {
-                System.out.println("Lỗi: Vui lòng nhập một số hợp lệ!");
+                System.out.println("Lỗi: Nhập số hợp lệ!");
             }
         }
     }
 
-    // Nhập số thập phân dương
-    public static double inputPositiveDouble(String prompt) {
-        while (true) {
-            double num = inputDouble(prompt);
-            if (num > 0) {
-                return num;
-            }
-            System.out.println("Lỗi: Vui lòng nhập một số dương!");
-        }
-    }
-
-
-    //  NHẬP CHUỖI
+    // Nhập chuỗi ký tự (có thể trống)
     public static String inputString(String prompt) {
         System.out.print(prompt);
-        String input = scanner.nextLine().trim();
-        return input;
+        return scanner.nextLine().trim();
     }
 
+    // Nhập chuỗi tùy chọn (có thể trống)
     public static String inputOptionalString(String prompt) {
         System.out.print(prompt);
         return scanner.nextLine().trim();
     }
 
+    // Nhập chuỗi không được trống - lặp đến khi nhập đủ điều kiện
     public static String inputNonEmptyString(String prompt) {
         while (true) {
             String input = inputString(prompt);
-            if (!input.isEmpty()) {
-                return input;
-            }
-            System.out.println("Lỗi: Vui lòng nhập dữ liệu, không được để trống!");
+            if (!input.isEmpty()) return input;
+            System.out.println("Lỗi: Không được để trống!");
         }
     }
 
-    // NHẬP NGÀY GIỜ
+    // Nhập ngày giờ theo định dạng yyyy-MM-dd HH:mm
+    // Ví dụ: 2026-01-15 14:30
     public static LocalDateTime inputDateTime(String prompt) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
         while (true) {
             try {
                 System.out.print(prompt);
-                String input = scanner.nextLine().trim();
-                return LocalDateTime.parse(input, formatter);
+                return LocalDateTime.parse(scanner.nextLine().trim(), formatter);
             } catch (Exception e) {
-                System.out.println("Lỗi: Định dạng ngày giờ không đúng! Vui lòng nhập theo: yyyy-MM-dd HH:mm");
+                System.out.println("Lỗi: Định dạng yyyy-MM-dd HH:mm!");
             }
         }
     }
 
-    //  NHẬP LỰA CHỌN
+    // Nhập lựa chọn menu: từ minChoice đến maxChoice
+    // Ví dụ: inputChoice("Chọn: ", 1, 5) -> chỉ chấp nhận 1-5
     public static int inputChoice(String prompt, int minChoice, int maxChoice) {
         while (true) {
             int choice = inputInt(prompt);
-            if (choice >= minChoice && choice <= maxChoice) {
-                return choice;
-            }
-            System.out.println("Lỗi: Vui lòng chọn từ " + minChoice + " đến " + maxChoice + "!");
+            if (choice >= minChoice && choice <= maxChoice) return choice;
+            System.out.println("Lỗi: Chọn từ " + minChoice + " đến " + maxChoice + "!");
         }
     }
 
-    // NHẬP ĐIỆN THOẠI
+    // Nhập số điện thoại: phải 10 chữ số không có ký tự khác
     public static String inputPhone(String prompt) {
         while (true) {
             String phone = inputNonEmptyString(prompt);
-            if (phone.matches("\\d{10}")) {
-                return phone;
+            // Kiểm tra độ dài
+            if (phone.length() != 10) {
+                System.out.println("Lỗi: Điện thoại 10 chữ số!");
+                continue;
             }
-            System.out.println("Lỗi: Số điện thoại phải có 10 chữ số!");
+            // Kiểm tra tất cả ký tự đều là chữ số
+            boolean valid = true;
+            for (char c : phone.toCharArray()) {
+                if (c < '0' || c > '9') {
+                    valid = false;
+                    break;
+                }
+            }
+            if (valid) return phone;
+            System.out.println("Lỗi: Chỉ nhập chữ số!");
         }
     }
 
-    //  NHẬP EMAIL
-    public static String inputEmail(String prompt) {
-        while (true) {
-            String email = inputNonEmptyString(prompt);
-            if (email.matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
-                return email;
-            }
-            System.out.println("Lỗi: Email không hợp lệ!");
-        }
-    }
 
-    //  NHẬP USERNAME
+    // Nhập username: 3-20 ký tự, chỉ chữ cái, số, gạch dưới (_)
     public static String inputUsername(String prompt) {
         while (true) {
             String username = inputNonEmptyString(prompt);
-            if (username.matches("^[a-zA-Z0-9_]{3,20}$")) {
-                return username;
+            // Kiểm tra độ dài 3-20
+            if (username.length() < 3 || username.length() > 20) {
+                System.out.println("Lỗi: Username 3-20 ký tự!");
+                continue;
             }
-            System.out.println("Lỗi: Username phải 3-20 ký tự (chữ cái, số, gạch dưới)!");
+            // Kiểm tra ký tự hợp lệ: a-z, A-Z, 0-9, _
+            boolean valid = true;
+            for (char c : username.toCharArray()) {
+                if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || 
+                      (c >= '0' && c <= '9') || c == '_')) {
+                    valid = false;
+                    break;
+                }
+            }
+            if (valid) return username;
+            System.out.println("Lỗi: Chỉ dùng chữ, số, gạch dưới!");
         }
     }
 
-    //  NHẬP MẬT KHẨU
+    // Nhập mật khẩu: tối thiểu 6 ký tự
     public static String inputPassword(String prompt) {
         while (true) {
             String password = inputNonEmptyString(prompt);
-            if (password.length() >= 6) {
-                return password;
-            }
-            System.out.println("Lỗi: Mật khẩu phải có ít nhất 6 ký tự!");
+            if (password.length() >= 6) return password;
+            System.out.println("Lỗi: Mật khẩu tối thiểu 6 ký tự!");
         }
     }
 
-    // Nhập mật khẩu với hiển thị dấu sao (*)
+    // Nhập mật khẩu ẩn (hiển thị dấu sao * thay vì ký tự thực)
+    // Console.readPassword() ẩn input, không hỗ trợ thì dùng scanner
     public static String inputPasswordMasked(String prompt) {
         while (true) {
             try {
                 System.out.print(prompt);
                 String password = "";
-
-                // Thử sử dụng Console.readPassword() nếu có sẵn
+                // Thử dùng Console để ẩn mật khẩu
                 Console console = System.console();
                 if (console != null) {
-                    // Nếu chương trình chạy từ terminal, sử dụng readPassword
-                    char[] passwordChars = console.readPassword();
-                    password = new String(passwordChars);
+                    password = new String(console.readPassword());
                 } else {
-                    // Nếu chạy từ IDE, fallback về Scanner thường
+                    // Fallback: dùng scanner nếu console không available (IDE)
                     password = scanner.nextLine().trim();
                 }
-
-                if (password.length() >= 6) {
-                    return password;
-                }
-                System.out.println("Lỗi: Mật khẩu phải có ít nhất 6 ký tự!");
+                // Kiểm tra độ dài tối thiểu 6 ký tự
+                if (password.length() >= 6) return password;
+                System.out.println("Lỗi: Mật khẩu tối thiểu 6 ký tự!");
             } catch (Exception e) {
                 System.out.println("Lỗi: Không thể đọc mật khẩu!");
             }
         }
     }
 
-
-    //  NHẬP TÊN NGƯỜI DÙNG
+    // Nhập tên đầy đủ: chỉ chữ cái (a-z, A-Z) và khoảng trắng
     public static String inputFullName(String prompt) {
         while (true) {
             String fullname = inputNonEmptyString(prompt);
-            if (fullname.matches("^[a-zA-ZÀ-ỿ\\s]+$")) {
-                return fullname;
+            // Kiểm tra chỉ chứa chữ cái và khoảng trắng
+            boolean valid = true;
+            for (char c : fullname.toCharArray()) {
+                if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == ' ')) {
+                    valid = false;
+                    break;
+                }
             }
-            System.out.println("Lỗi: Tên chỉ được chứa chữ cái và khoảng trắng!");
+            if (valid) return fullname;
+            System.out.println("Lỗi: Chỉ dùng chữ cái và khoảng trắng!");
         }
     }
 }

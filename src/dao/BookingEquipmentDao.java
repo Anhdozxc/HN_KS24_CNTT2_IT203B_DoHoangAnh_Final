@@ -7,14 +7,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lớp DAO quản lý chi tiết thiết bị trong phiếu đặt phòng
+ * DAO quản lý chi tiết thiết bị trong phiếu đặt phòng
+ * Xử lý: thêm, cập nhật, xóa thiết bị của phiếu đặt
  */
 public class BookingEquipmentDao {
 
-    //  CREATE: Thêm thiết bị vào phiếu đặt
-    /**
-     * Thêm chi tiết thiết bị vào phiếu đặt
-     */
+    // THÊM THIẾT BỊ
+    // Thêm chi tiết thiết bị vào phiếu đặt
     public boolean addBookingEquipment(BookingEquipmentDetail detail) {
         String sql = "INSERT INTO booking_equipment (booking_id, equipment_id, quantity) " +
                      "VALUES (?, ?, ?)";
@@ -34,10 +33,8 @@ public class BookingEquipmentDao {
         }
     }
 
-    //  READ: Lấy chi tiết thiết bị
-    /**
-     * Lấy chi tiết thiết bị theo ID
-     */
+    // LẤY THÔNG TIN
+    // Lấy chi tiết thiết bị theo ID
     public BookingEquipmentDetail getEquipmentDetail(int id) {
         String sql = "SELECT * FROM booking_equipment WHERE id = ?";
         
@@ -56,9 +53,7 @@ public class BookingEquipmentDao {
         return null;
     }
 
-    /**
-     * Lấy tất cả thiết bị của một phiếu đặt
-     */
+    // Lấy tất cả thiết bị của một phiếu đặt
     public List<BookingEquipmentDetail> getEquipmentByBooking(int bookingId) {
         List<BookingEquipmentDetail> details = new ArrayList<>();
         String sql = "SELECT * FROM booking_equipment WHERE booking_id = ?";
@@ -78,31 +73,9 @@ public class BookingEquipmentDao {
         return details;
     }
 
-    //  UPDATE: Cap nhat chi tiet
-    /**
-     * Cập nhật số lượng thiết bị
-     */
-    public boolean updateQuantity(int id, int quantity) {
-        String sql = "UPDATE booking_equipment SET quantity = ? WHERE id = ?";
-        
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
-            stmt.setInt(1, quantity);
-            stmt.setInt(2, id);
-            
-            int rowsUpdated = stmt.executeUpdate();
-            return rowsUpdated > 0;
-        } catch (SQLException e) {
-            System.out.println("Loi: Cap nhat so luong thiet bi: " + e.getMessage());
-            return false;
-        }
-    }
 
-    //  DELETE: Xoa chi tiet
-    /**
-     * Xóa một thiết bị khỏi phiếu đặt
-     */
+    // XÓA CHI TIẾT
+    // Xóa một thiết bị khỏi phiếu đặt
     public boolean deleteDetail(int id) {
         String sql = "DELETE FROM booking_equipment WHERE id = ?";
         
@@ -118,9 +91,7 @@ public class BookingEquipmentDao {
         }
     }
 
-    /**
-     * Xóa tất cả thiết bị của một phiếu đặt
-     */
+    // Xóa tất cả thiết bị của một phiếu đặt (khi hủy booking)
     public boolean deleteByBooking(int bookingId) {
         String sql = "DELETE FROM booking_equipment WHERE booking_id = ?";
         
@@ -136,10 +107,8 @@ public class BookingEquipmentDao {
         }
     }
 
-    // PHƯƠNG THỨC HỖ TRỢ
-    /**
-     * Ánh xạ ResultSet thành BookingEquipmentDetail
-     */
+    // HELPER
+    // Ánh xạ ResultSet thành BookingEquipmentDetail
     private BookingEquipmentDetail mapResultSetToDetail(ResultSet rs) throws SQLException {
         int id = rs.getInt("id");
         int bookingId = rs.getInt("booking_id");
@@ -149,5 +118,3 @@ public class BookingEquipmentDao {
         return new BookingEquipmentDetail(id, bookingId, equipmentId, quantity);
     }
 }
-
-

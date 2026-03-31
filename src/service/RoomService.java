@@ -8,6 +8,7 @@ import java.util.List;
 
 /**
  * Lớp Service xử lý logic liên quan đến quản lý phòng họp
+ * Kiểm tra: tên phòng trùng, sức chứa hợp lệ, tìm kiếm phòng
  */
 public class RoomService {
     private RoomDao roomDao;
@@ -19,6 +20,7 @@ public class RoomService {
     // THÊM PHÒNG
     /**
      * Thêm phòng họp mới
+     * Kiểm tra: tên không trống, sức chứa > 0, tên không trùng
      */
     public boolean addRoom(String name, int capacity, String location, String fixedEquipment) {
         // Kiểm tra hợp lệ
@@ -48,6 +50,9 @@ public class RoomService {
     }
 
     //  CẬP NHẬT PHÒNG
+    /**
+     * Cập nhật thông tin phòng
+     */
     public boolean updateRoom(int roomId, String name, int capacity, String location,
                               String fixedEquipment, String status) {
         Room room = roomDao.getRoomById(roomId);
@@ -65,6 +70,9 @@ public class RoomService {
         return roomDao.updateRoom(room);
     }
 
+    /**
+     * Cập nhật trạng thái phòng: AVAILABLE hoặc MAINTENANCE (bảo trì)
+     */
     public boolean updateRoomStatus(int roomId, String status) {
         if (!ValidationUtil.isValidRoomStatus(status)) {
             System.out.println("Lỗi: Trạng thái không hợp lệ (AVAILABLE, MAINTENANCE)");
@@ -75,7 +83,7 @@ public class RoomService {
     }
 
     /**
-     * Cập nhật sức chứa phòng
+     * Cập nhật sức chứa phòng (số người tối đa)
      */
     public boolean updateRoomCapacity(int roomId, int newCapacity) {
         if (!ValidationUtil.isPositive(newCapacity)) {
@@ -109,14 +117,14 @@ public class RoomService {
     }
 
     /**
-     * Lấy phòng theo tên
+     * Lấy phòng theo tên (tìm kiếm)
      */
     public Room getRoomByName(String name) {
         return roomDao.getRoomByName(name);
     }
 
     /**
-     * Lấy phòng khả dụng
+     * Lấy phòng khả dụng (status = AVAILABLE)
      */
     public List<Room> getAvailableRooms() {
         return roomDao.getAvailableRooms();
@@ -146,7 +154,7 @@ public class RoomService {
 
     //  KIỂM TRA
     /**
-     * Kiểm tra phòng có đủ sức chứa không
+     * Kiểm tra phòng có đủ sức chứa cho số người không
      */
     public boolean isRoomCapacitySufficient(int roomId, int participantCount) {
         Room room = roomDao.getRoomById(roomId);
@@ -162,7 +170,7 @@ public class RoomService {
     }
 
     /**
-     * Tìm kiếm phòng theo tên
+     * Tìm kiếm phòng theo tên (từ khóa, có thể từng phần)
      */
     public List<Room> searchRoomByName(String keyword) {
         if (!ValidationUtil.isNotEmpty(keyword)) {

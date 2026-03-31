@@ -8,11 +8,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lớp Data Access Object (DAO) quản lý các hoạt động với bảng Services
+ * DAO quản lý bảng Services - CRUD (Create, Read, Update, Delete)
+ * Xử lý tất cả thao tác database với dịch vụ
  */
 public class ServiceDao {
 
-    //  CREATE: Thêm dịch vụ
+    // CREATE: Thêm dịch vụ
+    // Thêm dịch vụ mới vào database
     /**
      * Thêm dịch vụ mới vào database
      */
@@ -37,6 +39,7 @@ public class ServiceDao {
     }
 
     // READ: Lấy thông tin dịch vụ
+    // Lấy dịch vụ theo ID
     /**
      * Lấy dịch vụ theo ID
      */
@@ -58,6 +61,7 @@ public class ServiceDao {
         return null;
     }
 
+    // Lấy dịch vụ theo tên (tìm kiếm)
     /**
      * Lấy dịch vụ theo tên
      */
@@ -79,6 +83,7 @@ public class ServiceDao {
         return null;
     }
 
+    // Lấy tất cả dịch vụ, sắp xếp theo tên
     /**
      * Lấy tất cả dịch vụ
      */
@@ -99,6 +104,7 @@ public class ServiceDao {
         return services;
     }
 
+    // Lấy dịch vụ theo trạng thái (ACTIVE, INACTIVE)
     /**
      * Lấy dịch vụ theo trạng thái
      */
@@ -121,6 +127,7 @@ public class ServiceDao {
         return services;
     }
 
+    // Lấy dịch vụ hoạt động (ACTIVE) - để hiển thị cho người dùng
     /**
      * Lấy dịch vụ hoạt động (ACTIVE)
      */
@@ -128,7 +135,8 @@ public class ServiceDao {
         return getServicesByStatus("ACTIVE");
     }
 
-    //  UPDATE: Cập nhật dịch vụ
+    // UPDATE: Cập nhật dịch vụ
+    // Cập nhật toàn bộ thông tin dịch vụ
     /**
      * Cập nhật thông tin dịch vụ
      */
@@ -153,6 +161,7 @@ public class ServiceDao {
         }
     }
 
+    // Cập nhật giá dịch vụ
     /**
      * Cập nhật giá dịch vụ
      */
@@ -173,6 +182,7 @@ public class ServiceDao {
         }
     }
 
+    // Cập nhật trạng thái dịch vụ (ACTIVE -> INACTIVE)
     /**
      * Cập nhật trạng thái dịch vụ
      */
@@ -194,6 +204,7 @@ public class ServiceDao {
     }
 
     // DELETE: Xóa dịch vụ
+    // Xóa dịch vụ khỏi database
     /**
      * Xóa dịch vụ theo ID
      */
@@ -212,7 +223,8 @@ public class ServiceDao {
         }
     }
 
-    //  KIỂM TRA
+    // KIỂM TRA
+    // Kiểm tra tên dịch vụ đã tồn tại chưa (check trùng lặp)
     /**
      * Kiểm tra tên dịch vụ đã tồn tại chưa
      */
@@ -220,6 +232,7 @@ public class ServiceDao {
         return getServiceByName(name) != null;
     }
 
+    // Lấy tổng số dịch vụ
     /**
      * Lấy tổng số dịch vụ
      */
@@ -240,6 +253,7 @@ public class ServiceDao {
     }
 
     // PHƯƠNG THỨC HỖ TRỢ
+    // Ánh xạ ResultSet thành đối tượng Service
     /**
      * Ánh xạ ResultSet thành đối tượng Service
      */

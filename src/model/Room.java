@@ -4,19 +4,25 @@ import java.time.LocalDateTime;
 
 /**
  * Lớp đại diện cho phòng họp
+ * Trạng thái: AVAILABLE (khả dụng), MAINTENANCE (bảo trì)
  */
 public class Room {
+    // ID phòng (tự tăng)
     private int id;
+    // Tên phòng
     private String name;
+    // Sức chứa: số người tối đa
     private int capacity;
+    // Vị trí phòng
     private String location;
+    // Thiết bị cố định: TV, máy chiếu, bảng...
     private String fixedEquipment;
+    // Trạng thái: AVAILABLE hoặc MAINTENANCE
     private String status;
+    // Ngày tạo phòng
     private LocalDateTime createdDate;
 
     //  CONSTRUCTOR
-    public Room() {
-    }
 
     public Room(String name, int capacity, String location, String fixedEquipment) {
         this.name = name;
@@ -95,10 +101,10 @@ public class Room {
         this.createdDate = createdDate;
     }
 
+    // In thông tin phòng
     @Override
     public String toString() {
         return "Phòng: " + name + " | Sức chứa: " + capacity + " người | Vị trí: " + location +
                 " | Thiết bị: " + fixedEquipment + " | Trạng thái: " + status;
     }
 }
-

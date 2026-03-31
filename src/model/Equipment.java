@@ -3,19 +3,25 @@ package model;
 import java.time.LocalDateTime;
 
 /**
- * Lớp đại diện cho thiết bị di động
+ * Lớp đại diện cho thiết bị di động (có thể mượn)
+ * Trạng thái: ACTIVE (hoạt động), INACTIVE (hỏng/ngừng dùng)
+ * Quản lý: tổng số lượng, số lượng khả dụng
  */
 public class Equipment {
+    // ID thiết bị (tự tăng)
     private int id;
+    // Tên thiết bị: máy chiếu, laptop, âm thanh...
     private String name;
+    // Tổng số lượng thiết bị
     private int totalQuantity;
+    // Số lượng hiện có sẵn để mượn
     private int availableQuantity;
+    // Trạng thái: ACTIVE hoặc INACTIVE
     private String status;
+    // Ngày tạo thiết bị
     private LocalDateTime createdDate;
 
     //  CONSTRUCTOR
-    public Equipment() {
-    }
 
     public Equipment(String name, int totalQuantity, int availableQuantity, String status) {
         this.name = name;
@@ -84,10 +90,10 @@ public class Equipment {
         this.createdDate = createdDate;
     }
 
+    // In thông tin thiết bị
     @Override
     public String toString() {
         return "Thiết bị: " + name + " | Tổng: " + totalQuantity + " | Khả dụng: " + availableQuantity +
                 " | Trạng thái: " + status;
     }
 }
-

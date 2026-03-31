@@ -14,6 +14,8 @@ import java.util.List;
 
 /**
  * Lớp Service xử lý logic liên quan đến quản lý đặt phòng
+ * Chức năng phức tạp: kiểm tra xung đột lịch, quản lý thiết bị, trạng thái phiếu đặt
+ * Luồng phiếu đặt: PENDING -> APPROVED -> ASSIGNED (hoặc REJECTED)
  */
 public class BookingService {
     private BookingDao bookingDao;
@@ -34,6 +36,7 @@ public class BookingService {
     /**
      * Lấy danh sách phòng trống theo thời gian (Day 3)
      * Loại bỏ phòng bị trùng lịch
+     * Kiểm tra: startTime < endTime, startTime không quá khứ
      */
     public List<Room> getAvailableRoomsByTime(LocalDateTime startTime, LocalDateTime endTime) {
         List<Room> availableRooms = new ArrayList<>();
@@ -59,6 +62,7 @@ public class BookingService {
     //  THÊM ĐẶT PHÒNG
     /**
      * Tạo phiếu đặt phòng mới
+     * Logic phức tạp: kiểm tra sức chứa, xung đột lịch, giảm số lượng thiết bị
      */
     public int createBooking(int userId, int roomId, LocalDateTime startTime, LocalDateTime endTime,
                              int participantCount, String notes) {
@@ -97,6 +101,8 @@ public class BookingService {
     //  THÊM THIẾT BỊ VÀO ĐẶT PHÒNG
     /**
      * Thêm thiết bị vào phiếu đặt
+     * Mục đích: giữ lại số lượng thiết bị khi đặt
+     * Nếu lỗi: phải hoàn lại (rollback) số lượng thiết bị
      */
     public boolean addEquipmentToBooking(int bookingId, int equipmentId, int quantity) {
         if (!ValidationUtil.isPositive(quantity)) {
@@ -125,7 +131,7 @@ public class BookingService {
 
     //  THÊM DỊCH VỤ VÀO ĐẶT PHÒNG
     /**
-     * Thêm dịch vụ vào phiếu đặt
+     * Thêm dịch vụ vào phiếu đặt (nước, trà, ăn uống)
      */
     public boolean addServiceToBooking(int bookingId, int serviceId, int quantity) {
         BookingServiceDetail detail = new BookingServiceDetail(bookingId, serviceId, quantity);
@@ -148,14 +154,14 @@ public class BookingService {
     }
 
     /**
-     * Lấy phiếu đặt của một nhân viên
+     * Lấy phiếu đặt của một nhân viên (để xem booking của mình)
      */
     public List<Booking> getBookingsByUserId(int userId) {
         return bookingDao.getBookingsByUserId(userId);
     }
 
     /**
-     * Lấy phiếu đặt chờ duyệt
+     * Lấy phiếu đặt chờ duyệt (PENDING) - admin xem để duyệt
      */
     public List<Booking> getPendingBookings() {
         return bookingDao.getPendingBookings();
@@ -191,7 +197,8 @@ public class BookingService {
 
     //  PHÂN CÔNG & DỰA CHỈ
     /**
-     * Duyệt phiếu đặt (Admin)
+     * Duyệt phiếu đặt (Admin) - PENDING -> APPROVED
+     * Điều kiện: chỉ PENDING mới duyệt được
      */
     public boolean approveBooking(int bookingId) {
         Booking booking = bookingDao.getBookingById(bookingId);
@@ -204,6 +211,7 @@ public class BookingService {
 
     /**
      * Phân công nhân viên hỗ trợ (APPROVED -> ASSIGNED)
+     * Điều kiện: chỉ APPROVED mới phân công được
      */
     public boolean assignSupportStaff(int bookingId, int supportStaffId) {
         Booking booking = bookingDao.getBookingById(bookingId);
@@ -215,7 +223,8 @@ public class BookingService {
     }
 
     /**
-     * Từ chối phiếu đặt (Admin)
+     * Từ chối phiếu đặt (Admin) - PENDING -> REJECTED
+     * Khi từ chối: phải trả lại (hoàn lại) thiết bị đã giữ
      */
     public boolean rejectBooking(int bookingId) {
         Booking booking = bookingDao.getBookingById(bookingId);
@@ -240,7 +249,10 @@ public class BookingService {
 
     //  HỦY ĐẶT PHÒNG
     /**
-     * Hủy phiếu đặt (chỉ khi trạng thái PENDING)
+     * Hủy phiếu đặt (hủy ở trạng thái PENDING, APPROVED, ASSIGNED)
+     * Logic: hoàn lại thiết bị, xóa chi tiết, xóa phiếu đặt
+     * Khó hiểu: tại sao có hoàn lại thiết bị trong hủy?
+     * Lý do: vì addEquipmentToBooking đã giảm số lượng, phải trả lại
      */
     public boolean cancelBooking(int bookingId) {
         Booking booking = bookingDao.getBookingById(bookingId);
@@ -249,8 +261,9 @@ public class BookingService {
             return false;
         }
         
-        if (!"PENDING".equals(booking.getStatus())) {
-            System.out.println("Lỗi: Chỉ có thể hủy phiếu đặt ở trạng thái chờ duyệt");
+        // Cho phép hủy PENDING, APPROVED, ASSIGNED
+        if (!("PENDING".equals(booking.getStatus()) || "APPROVED".equals(booking.getStatus()) || "ASSIGNED".equals(booking.getStatus()))) {
+            System.out.println("Lỗi: Chỉ có thể hủy phiếu đặt ở trạng thái chờ duyệt, đã duyệt hoặc đã phân công");
             return false;
         }
         
@@ -271,22 +284,16 @@ public class BookingService {
     }
 
     // KIỂM TRA
-    /**
-     * Lấy tổng số phiếu đặt
-     */
-    public int getTotalBookings() {
-        return bookingDao.getTotalBookings();
-    }
 
     /**
-     * Đếm phiếu đặt theo trạng thái
+     * Đếm phiếu đặt theo trạng thái (PENDING, APPROVED, ASSIGNED, REJECTED)
      */
     public int countByStatus(String status) {
         return bookingDao.countByStatus(status);
     }
 
     /**
-     * Cập nhật ghi chú phiếu đặt
+     * Cập nhật ghi chú phiếu đặt (yêu cầu đặc biệt)
      */
     public boolean updateNotes(int bookingId, String notes) {
         return bookingDao.updateNotes(bookingId, notes);
@@ -294,6 +301,7 @@ public class BookingService {
 
     /**
      * Cập nhật trạng thái chuẩn bị cho phiếu đã phân công
+     * Trạng thái: Preparing -> Ready -> Missing Equipment
      */
     public boolean updatePreparationInfo(int bookingId, String preparationStatus, String preparationNote) {
         if (!ValidationUtil.isValidPreparationStatus(preparationStatus)) {
@@ -309,5 +317,7 @@ public class BookingService {
         return bookingDao.updatePreparationInfo(bookingId, preparationStatus, preparationNote);
     }
 }
+
+
 
 

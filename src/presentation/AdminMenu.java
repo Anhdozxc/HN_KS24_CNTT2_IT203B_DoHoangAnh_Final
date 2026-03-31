@@ -636,13 +636,16 @@ public class AdminMenu {
             }
         }
         
-        String password = InputUtil.inputPassword("Mật khẩu (tối thiểu 6 ký tự): ");
-        String passwordConfirm = InputUtil.inputPassword("Xác nhận mật khẩu: ");
-        
-        if (!password.equals(passwordConfirm)) {
-            System.out.println("Lỗi: Mật khẩu xác nhận không khớp!");
-            InputUtil.inputString("\nNhấn Enter để tiếp tục...");
-            return;
+        String password = "";
+        while (true) {
+            password = InputUtil.inputPassword("Mật khẩu (tối thiểu 6 ký tự): ");
+            String passwordConfirm = InputUtil.inputPassword("Xác nhận mật khẩu: ");
+            
+            if (!password.equals(passwordConfirm)) {
+                System.out.println("Lỗi: Mật khẩu xác nhận không khớp! Vui lòng nhập lại.");
+            } else {
+                break;
+            }
         }
         
         String fullname = InputUtil.inputFullName("Họ và tên: ");
@@ -672,13 +675,16 @@ public class AdminMenu {
             }
         }
         
-        String password = InputUtil.inputPassword("Mật khẩu (tối thiểu 6 ký tự): ");
-        String passwordConfirm = InputUtil.inputPassword("Xác nhận mật khẩu: ");
-        
-        if (!password.equals(passwordConfirm)) {
-            System.out.println("Lỗi: Mật khẩu xác nhận không khớp!");
-            InputUtil.inputString("\nNhấn Enter để tiếp tục...");
-            return;
+        String password = "";
+        while (true) {
+            password = InputUtil.inputPassword("Mật khẩu (tối thiểu 6 ký tự): ");
+            String passwordConfirm = InputUtil.inputPassword("Xác nhận mật khẩu: ");
+            
+            if (!password.equals(passwordConfirm)) {
+                System.out.println("Lỗi: Mật khẩu xác nhận không khớp! Vui lòng nhập lại.");
+            } else {
+                break;
+            }
         }
         
         String fullname = InputUtil.inputFullName("Họ và tên: ");

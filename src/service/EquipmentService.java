@@ -7,6 +7,7 @@ import java.util.List;
 
 /**
  * Lớp Service xử lý logic liên quan đến quản lý thiết bị
+ * Quản lý: tồn kho, số lượng khả dụng (mượn/trả), trạng thái thiết bị
  */
 public class EquipmentService {
     private EquipmentDao equipmentDao;
@@ -18,6 +19,7 @@ public class EquipmentService {
     //  THÊM THIẾT BỊ
     /**
      * Thêm thiết bị mới
+     * Kiểm tra: tên không trống, số lượng > 0, tên không trùng
      */
     public boolean addEquipment(String name, int totalQuantity, String status) {
         // Kiểm tra hợp lệ
@@ -62,7 +64,7 @@ public class EquipmentService {
     }
 
     /**
-     * Cập nhật số lượng khả dụng
+     * Cập nhật số lượng khả dụng (cập nhật trực tiếp)
      */
     public boolean updateAvailableQuantity(int equipmentId, int newQuantity) {
         Equipment equipment = equipmentDao.getEquipmentById(equipmentId);
@@ -81,6 +83,7 @@ public class EquipmentService {
 
     /**
      * Giảm số lượng khả dụng (khi mượn thiết bị)
+     * Kiểm tra: số lượng khả dụng >= số cần mượn
      */
     public boolean decreaseAvailableQuantity(int equipmentId, int quantity) {
         Equipment equipment = equipmentDao.getEquipmentById(equipmentId);
@@ -99,7 +102,8 @@ public class EquipmentService {
     }
 
     /**
-     * Tăng số lượng khả dụng (khi trả thiết bị)
+     * Tăng số lượng khả dụng (khi trả thiết bị hoặc hủy đặt)
+     * Kiểm tra: không vượt quá tổng số lượng
      */
     public boolean increaseAvailableQuantity(int equipmentId, int quantity) {
         Equipment equipment = equipmentDao.getEquipmentById(equipmentId);
@@ -117,7 +121,7 @@ public class EquipmentService {
     }
 
     /**
-     * Cập nhật trạng thái thiết bị
+     * Cập nhật trạng thái thiết bị (ACTIVE, INACTIVE)
      */
     public boolean updateEquipmentStatus(int equipmentId, String status) {
         return equipmentDao.updateStatus(equipmentId, status);
@@ -139,14 +143,14 @@ public class EquipmentService {
     }
 
     /**
-     * Lấy thiết bị theo tên
+     * Lấy thiết bị theo tên (tìm kiếm)
      */
     public Equipment getEquipmentByName(String name) {
         return equipmentDao.getEquipmentByName(name);
     }
 
     /**
-     * Lấy thiết bị khả dụng (ACTIVE)
+     * Lấy thiết bị khả dụng (ACTIVE) - để hiển thị cho người dùng
      */
     public List<Equipment> getAvailableEquipment() {
         return equipmentDao.getAvailableEquipment();
@@ -154,6 +158,7 @@ public class EquipmentService {
 
     /**
      * Kiểm tra thiết bị có sẵn để mượn không
+     * Điều kiện: số khả dụng >= cần, status = ACTIVE
      */
     public boolean isEquipmentAvailable(int equipmentId, int quantityNeeded) {
         Equipment equipment = equipmentDao.getEquipmentById(equipmentId);
@@ -176,5 +181,3 @@ public class EquipmentService {
         return equipmentDao.getTotalEquipment();
     }
 }
-
-

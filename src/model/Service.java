@@ -4,18 +4,23 @@ import java.time.LocalDateTime;
 
 /**
  * Lớp đại diện cho dịch vụ (nước, trà, bánh, vệ sinh...)
+ * Trạng thái: ACTIVE (cung cấp), INACTIVE (ngừng cung cấp)
  */
 public class Service {
+    // ID dịch vụ (tự tăng)
     private int id;
+    // Tên dịch vụ: nước, trà, bánh, vệ sinh...
     private String name;
+    // Giá dịch vụ (tiền)
     private double price;
+    // Mô tả dịch vụ
     private String description;
+    // Trạng thái: ACTIVE hoặc INACTIVE
     private String status;
+    // Ngày tạo dịch vụ
     private LocalDateTime createdDate;
 
     //  CONSTRUCTOR
-    public Service() {
-    }
 
     public Service(String name, double price, String description) {
         this.name = name;
@@ -84,9 +89,9 @@ public class Service {
         this.createdDate = createdDate;
     }
 
+    // In thông tin dịch vụ
     @Override
     public String toString() {
         return "Dịch vụ: " + name + " | Giá: " + price + " | " + description + " | Trạng thái: " + status;
     }
 }
-

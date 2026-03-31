@@ -74,12 +74,12 @@ public class EmployeeMenu {
     private void createNewBooking() {
         System.out.println("\n===== ĐẶT PHÒNG MỚI =====");
 
-        // Day 3: Nhập thời gian trước để lọc phòng trống
+        // BƯỚC 1: Nhập thời gian
         System.out.println("\nNhập thời gian đặt (định dạng: yyyy-MM-dd HH:mm)");
         LocalDateTime startTime = InputUtil.inputDateTime("Thời gian bắt đầu: ");
         LocalDateTime endTime = InputUtil.inputDateTime("Thời gian kết thúc: ");
 
-        // Lấy danh sách phòng trống theo thời gian
+        // BƯỚC 2: Lấy danh sách phòng trống (gọi BookingService)
         List<Room> availableRooms = bookingService.getAvailableRoomsByTime(startTime, endTime);
         if (availableRooms.isEmpty()) {
             System.out.println("Lỗi: Không có phòng trống trong khoảng thời gian này!");
@@ -87,46 +87,55 @@ public class EmployeeMenu {
             return;
         }
 
-        // Hiển thị danh sách phòng trống
+        // BƯỚC 3: Hiển thị danh sách phòng trống
         System.out.println("\nCác phòng trống trong thời gian này:");
         for (Room r : availableRooms) {
             System.out.println("ID: " + r.getId() + " - " + r.getName() + 
                              " (Sức chứa: " + r.getCapacity() + ", Vị trí: " + r.getLocation() + ")");
         }
 
-        // Chọn phòng
-        int roomId = InputUtil.inputPositiveInt("\nChọn ID phòng: ");
-        
-        Room selectedRoom = roomService.getRoomById(roomId);
-        if (selectedRoom == null) {
-            System.out.println("Lỗi: Phòng không tồn tại!");
-            InputUtil.inputString("\nNhấn Enter để tiếp tục...");
-            return;
-        }
-
-        // Nhập số người
-        System.out.println("\nSức chứa phòng: " + selectedRoom.getCapacity() + " người");
-        int participantCount = InputUtil.inputPositiveInt("Số người tham dự: ");
-
-        // Nhập ghi chú
-        String notes = InputUtil.inputOptionalString("Ghi chú (có thể bỏ qua): ");
-
-        boolean roomInAvailableList = false;
-        for (Room room : availableRooms) {
-            if (room.getId() == roomId) {
-                roomInAvailableList = true;
-                break;
+        // BƯỚC 4: Chọn phòng - kiểm tra phòng có trong danh sách trống không
+        Room selectedRoom = null;
+        while (selectedRoom == null) {
+            int roomId = InputUtil.inputPositiveInt("\nChọn ID phòng: ");
+            
+            selectedRoom = roomService.getRoomById(roomId);
+            if (selectedRoom == null) {
+                System.out.println("Lỗi: Phòng không tồn tại! Vui lòng chọn lại.");
+                continue;
+            }
+            
+            // Kiểm tra phòng có trong danh sách trống hay không
+            boolean roomInAvailableList = false;
+            for (Room room : availableRooms) {
+                if (room.getId() == roomId) {
+                    roomInAvailableList = true;
+                    break;
+                }
+            }
+            if (!roomInAvailableList) {
+                System.out.println("Lỗi: Phòng đã chọn không nằm trong danh sách phòng trống! Vui lòng chọn lại.");
+                selectedRoom = null;
             }
         }
-        if (!roomInAvailableList) {
-            System.out.println("Lỗi: Phòng đã chọn không nằm trong danh sách phòng trống!");
-            InputUtil.inputString("\nNhấn Enter để tiếp tục...");
-            return;
+
+        // BƯỚC 5: Nhập số người - kiểm tra không vượt quá sức chứa
+        System.out.println("\nSức chứa phòng: " + selectedRoom.getCapacity() + " người");
+        int participantCount = 0;
+        while (participantCount <= 0 || participantCount > selectedRoom.getCapacity()) {
+            participantCount = InputUtil.inputPositiveInt("Số người tham dự: ");
+            if (participantCount > selectedRoom.getCapacity()) {
+                System.out.println("Lỗi: Số người vượt quá sức chứa phòng (" + selectedRoom.getCapacity() + ")! Vui lòng nhập lại.");
+                participantCount = 0;
+            }
         }
 
-        // Tạo booking
+        // BƯỚC 6: Nhập ghi chú (tùy chọn)
+        String notes = InputUtil.inputOptionalString("Ghi chú (có thể bỏ qua): ");
+
+        // BƯỚC 7: Tạo booking (gọi BookingService)
         int bookingId = bookingService.createBooking(
-                currentUser.getId(), roomId, startTime, endTime, participantCount, 
+                currentUser.getId(), selectedRoom.getId(), startTime, endTime, participantCount, 
                 notes != null && !notes.isEmpty() ? notes : ""
         );
 
@@ -139,7 +148,7 @@ public class EmployeeMenu {
         System.out.println("\nThành công: Đặt phòng ID: " + bookingId);
         System.out.println("Trạng thái: PENDING (chờ duyệt)");
 
-        // Day 3: Cho phép chọn thiết bị
+        // BƯỚC 8: Cho phép chọn thiết bị (tùy chọn)
         System.out.println("\n===== CHỌN THIẾT BỊ =====");
         List<Equipment> equipments = equipmentService.getAllEquipment();
         if (!equipments.isEmpty()) {
@@ -166,7 +175,7 @@ public class EmployeeMenu {
             }
         }
 
-        // Day 3: Cho phép chọn dịch vụ
+        // BƯỚC 9: Cho phép chọn dịch vụ (tùy chọn)
         System.out.println("\n===== CHỌN DỊCH VỤ =====");
         List<Service> services = serviceService.getAllServices();
         if (!services.isEmpty()) {
@@ -263,7 +272,8 @@ public class EmployeeMenu {
         
         List<Booking> bookings = bookingService.getBookingsByUserId(currentUser.getId());
         
-        // Lọc chỉ hiển thị booking có thể hủy (PENDING, APPROVED, ASSIGNED + chưa bắt đầu)
+        // Lọc danh sách: chỉ hiển thị booking có thể hủy
+        // Điều kiện: trạng thái là PENDING/APPROVED/ASSIGNED và chưa bắt đầu (startTime > now)
         List<Booking> cancellableBookings = new ArrayList<>();
         LocalDateTime now = LocalDateTime.now();
         for (Booking b : bookings) {
@@ -288,7 +298,7 @@ public class EmployeeMenu {
 
         int bookingId = InputUtil.inputPositiveInt("\nNhập ID lịch cần hủy: ");
         
-        // Kiểm tra booking tồn tại và có thể hủy
+        // Kiểm tra booking có trong danh sách có thể hủy không
         Booking selectedBooking = null;
         for (Booking b : cancellableBookings) {
             if (b.getId() == bookingId) {
@@ -408,14 +418,23 @@ public class EmployeeMenu {
 
     private void changePassword() {
         System.out.println("\n===== ĐỔI MẬT KHẨU =====");
-        String oldPassword = InputUtil.inputPasswordMasked("Mật khẩu cũ: ");
-        String newPassword = InputUtil.inputPasswordMasked("Mật khẩu mới: ");
-        String confirmPassword = InputUtil.inputPasswordMasked("Xác nhận mật khẩu mới: ");
+        String oldPassword = "";
+        String newPassword = "";
+        String confirmPassword = "";
+        
+        // Nhập mật khẩu cũ
+        oldPassword = InputUtil.inputPasswordMasked("Mật khẩu cũ: ");
+        
+        // Nhập mật khẩu mới với xác nhận
+        while (true) {
+            newPassword = InputUtil.inputPasswordMasked("Mật khẩu mới: ");
+            confirmPassword = InputUtil.inputPasswordMasked("Xác nhận mật khẩu mới: ");
 
-        if (!newPassword.equals(confirmPassword)) {
-            System.out.println("Lỗi: Mật khẩu xác nhận không khớp!");
-            InputUtil.inputString("\nNhấn Enter để tiếp tục...");
-            return;
+            if (!newPassword.equals(confirmPassword)) {
+                System.out.println("Lỗi: Mật khẩu xác nhận không khớp! Vui lòng nhập lại.");
+            } else {
+                break;
+            }
         }
 
         if (userService.changePassword(currentUser.getId(), oldPassword, newPassword)) {

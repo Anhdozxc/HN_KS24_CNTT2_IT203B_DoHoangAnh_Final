@@ -5,24 +5,35 @@ import java.time.LocalDateTime;
 /**
  * Lớp đại diện cho phiếu đặt phòng
  * Trạng thái: PENDING (chờ duyệt), APPROVED (đã duyệt), ASSIGNED (đã phân công), REJECTED (từ chối)
+ * Trạng thái chuẩn bị: Preparing (chuẩn bị), Ready (sẵn sàng), Missing Equipment (thiếu thiết bị)
  */
 public class Booking {
+    // ID phiếu đặt (tự tăng)
     private int id;
+    // ID nhân viên đặt phòng
     private int userId;
+    // ID phòng đặt
     private int roomId;
+    // Thời gian bắt đầu
     private LocalDateTime startTime;
+    // Thời gian kết thúc
     private LocalDateTime endTime;
+    // Trạng thái phiếu đặt: PENDING -> APPROVED -> ASSIGNED hoặc REJECTED
     private String status;
+    // ID nhân viên hỗ trợ (phân công cho nhân viên này)
     private Integer supportStaffId;
+    // Số người tham dự
     private Integer participantCount;
+    // Ghi chú thêm từ nhân viên
     private String notes;
+    // Trạng thái chuẩn bị phòng: Preparing, Ready, Missing Equipment
     private String preparationStatus;
+    // Ghi chú chuẩn bị (nếu thiếu gì, hư gì)
     private String preparationNote;
+    // Ngày tạo phiếu đặt
     private LocalDateTime createdDate;
 
     // CONSTRUCTOR
-    public Booking() {
-    }
 
     public Booking(int userId, int roomId, LocalDateTime startTime, LocalDateTime endTime,
                    int participantCount, String notes) {
@@ -153,10 +164,10 @@ public class Booking {
         this.createdDate = createdDate;
     }
 
+    // Phương thức toString() - in thông tin phiếu đặt
     @Override
     public String toString() {
         return "Booking ID: " + id + " | Phòng: " + roomId + " | Từ: " + startTime +
                 " | Đến: " + endTime + " | Trạng thái: " + status;
     }
 }
-

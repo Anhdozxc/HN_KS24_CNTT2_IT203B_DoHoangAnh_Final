@@ -7,11 +7,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lớp DAO quản lý chi tiết dịch vụ trong phiếu đặt phòng
+ * DAO quản lý chi tiết dịch vụ trong phiếu đặt phòng
+ * Xử lý: thêm, cập nhật, xóa dịch vụ của phiếu đặt
  */
 public class BookingServiceDao {
 
-    //  CREATE: Thêm dịch vụ vào phiếu đặt
+    // CREATE: Thêm dịch vụ vào phiếu đặt
     /**
      * Thêm chi tiết dịch vụ vào phiếu đặt
      */
@@ -34,27 +35,7 @@ public class BookingServiceDao {
         }
     }
 
-    //  READ: Lấy chi tiết dịch vụ
-    /**
-     * Lấy chi tiết dịch vụ theo ID
-     */
-    public BookingServiceDetail getServiceDetail(int id) {
-        String sql = "SELECT * FROM booking_services WHERE id = ?";
-        
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
-            stmt.setInt(1, id);
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return mapResultSetToDetail(rs);
-                }
-            }
-        } catch (SQLException e) {
-            System.out.println(" Lỗi lấy chi tiết dịch vụ: " + e.getMessage());
-        }
-        return null;
-    }
+    // READ: Lấy chi tiết dịch vụ
 
     /**
      * Lấy tất cả dịch vụ của một phiếu đặt
@@ -78,27 +59,6 @@ public class BookingServiceDao {
         return details;
     }
 
-    //  UPDATE: Cập nhật chi tiết
-    /**
-     * Cập nhật số lượng dịch vụ
-     */
-    public boolean updateQuantity(int id, int quantity) {
-        String sql = "UPDATE booking_services SET quantity = ? WHERE id = ?";
-        
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
-            stmt.setInt(1, quantity);
-            stmt.setInt(2, id);
-            
-            int rowsUpdated = stmt.executeUpdate();
-            return rowsUpdated > 0;
-        } catch (SQLException e) {
-            System.out.println(" Lỗi cập nhật số lượng dịch vụ: " + e.getMessage());
-            return false;
-        }
-    }
-
     // DELETE: Xóa chi tiết
     /**
      * Xóa một dịch vụ khỏi phiếu đặt
@@ -118,6 +78,7 @@ public class BookingServiceDao {
         }
     }
 
+    // Xóa tất cả dịch vụ của một phiếu đặt (khi hủy booking)
     /**
      * Xóa tất cả dịch vụ của một phiếu đặt
      */
@@ -136,10 +97,8 @@ public class BookingServiceDao {
         }
     }
 
-    //  PHƯƠNG THỨC HỖ TRỢ
-    /**
-     * Ánh xạ ResultSet thành BookingServiceDetail
-     */
+    // PHƯƠNG THỨC HỖ TRỢ
+    //  ResultSet thành BookingServiceDetail
     private BookingServiceDetail mapResultSetToDetail(ResultSet rs) throws SQLException {
         int id = rs.getInt("id");
         int bookingId = rs.getInt("booking_id");
@@ -149,5 +108,3 @@ public class BookingServiceDao {
         return new BookingServiceDetail(id, bookingId, serviceId, quantity);
     }
 }
-
-

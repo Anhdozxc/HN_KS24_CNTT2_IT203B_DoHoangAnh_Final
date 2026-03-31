@@ -8,14 +8,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lớp Data Access Object (DAO) quản lý các hoạt động với bảng Bookings
+ * DAO quản lý bảng Bookings - Create, Read, Update, Delete
+ * Xử lý tất cả thao tác database với phiếu đặt phòng
+ * Hàm phức tạp: kiểm tra xung đột lịch, lấy phòng trống
  */
 public class BookingDao {
 
-    // CREATE: Thêm đặt phòng
-    /**
-     * Thêm phiếu đặt phòng mới vào database
-     */
+    // THÊM ĐẶT PHÒNG - Thêm phiếu đặt mới, trả về ID mới (hoặc -1 nếu lỗi)
     public int addBooking(Booking booking) {
         String sql = "INSERT INTO bookings (user_id, room_id, start_time, end_time, status, participant_count, notes, preparation_status, preparation_note) " +
                      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -47,10 +46,8 @@ public class BookingDao {
         return -1;
     }
 
-    // READ: Lấy thông tin đặt phòng
-    /**
-     * Lấy phiếu đặt phòng theo ID
-     */
+    // LẤY THÔNG TIN - Các hàm lấy booking theo điều kiện
+    // Lấy phiếu đặt theo ID
     public Booking getBookingById(int id) {
         String sql = "SELECT * FROM bookings WHERE id = ?";
         
@@ -69,9 +66,7 @@ public class BookingDao {
         return null;
     }
 
-    /**
-     * Lấy tất cả phiếu đặt phòng
-     */
+    // Lấy tất cả phiếu đặt, sắp xếp mới nhất trước
     public List<Booking> getAllBookings() {
         List<Booking> bookings = new ArrayList<>();
         String sql = "SELECT * FROM bookings ORDER BY start_time DESC";
@@ -89,9 +84,7 @@ public class BookingDao {
         return bookings;
     }
 
-    /**
-     * Lấy phiếu đặt của một nhân viên
-     */
+    // Lấy phiếu đặt của nhân viên theo ID
     public List<Booking> getBookingsByUserId(int userId) {
         List<Booking> bookings = new ArrayList<>();
         String sql = "SELECT * FROM bookings WHERE user_id = ? ORDER BY start_time DESC";
@@ -111,9 +104,7 @@ public class BookingDao {
         return bookings;
     }
 
-    /**
-     * Lấy phiếu đặt theo trạng thái
-     */
+    // Lấy phiếu đặt theo trạng thái (PENDING, APPROVED, ASSIGNED, REJECTED)
     public List<Booking> getBookingsByStatus(String status) {
         List<Booking> bookings = new ArrayList<>();
         String sql = "SELECT * FROM bookings WHERE status = ? ORDER BY start_time DESC";
@@ -133,16 +124,12 @@ public class BookingDao {
         return bookings;
     }
 
-    /**
-     * Lấy phiếu đặt chờ duyệt (PENDING)
-     */
+    // Lấy phiếu đặt chờ duyệt (PENDING) - admin xem
     public List<Booking> getPendingBookings() {
         return getBookingsByStatus("PENDING");
     }
 
-    /**
-     * Lấy phiếu đặt được phân công cho nhân viên hỗ trợ
-     */
+    // Lấy phiếu đặt được phân công cho nhân viên hỗ trợ
     public List<Booking> getBookingsBySupportStaff(int supportStaffId) {
         List<Booking> bookings = new ArrayList<>();
         String sql = "SELECT * FROM bookings WHERE support_staff_id = ? AND status = 'ASSIGNED' ORDER BY start_time";
@@ -162,10 +149,8 @@ public class BookingDao {
         return bookings;
     }
 
-    /**
-     * Lấy danh sách phòng trống trong khoảng thời gian (Day 3)
-     * Trả về danh sách ID phòng không bị trùng lịch
-     */
+    // Lấy danh sách phòng trống trong khoảng thời gian (không bị trùng lịch)
+    // Câu SQL phức tạp: lấy phòng AVAILABLE và không trùng với booking PENDING/APPROVED/ASSIGNED
     public List<Integer> getAvailableRooms(LocalDateTime startTime, LocalDateTime endTime) {
         List<Integer> availableRoomIds = new ArrayList<>();
         // Lấy tất cả phòng AVAILABLE không bị trùng lịch
@@ -198,24 +183,27 @@ public class BookingDao {
         return availableRoomIds;
     }
 
-    /**
-     * Kiểm tra xung đột lịch trình trong một phòng
-     */
+    // Kiểm tra phòng có bị trùng lịch không
+    // Khó hiểu: logic so sánh thời gian (start_time < endTs AND end_time > startTs)
+    // Mục đích: tìm xem có booking nào trong khoảng này không
     public boolean isRoomBooked(int roomId, LocalDateTime startTime, LocalDateTime endTime) {
         String sql = "SELECT COUNT(*) as count FROM bookings " +
-                     "WHERE room_id = ? AND status IN ('PENDING', 'APPROVED', 'ASSIGNED') " +
-                     "AND (start_time < ? AND end_time > ?)";
-        
+                "WHERE room_id = ? AND status IN ('PENDING', 'APPROVED', 'ASSIGNED') " +
+                "AND ((start_time < ? AND end_time > ?) " +
+                "     OR (start_time >= ? AND start_time < ?))";
+
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
+
             Timestamp startTs = Timestamp.valueOf(startTime);
             Timestamp endTs = Timestamp.valueOf(endTime);
-            
-            stmt.setInt(1, roomId);
-            stmt.setTimestamp(2, endTs);
-            stmt.setTimestamp(3, startTs);
-            
+
+            stmt.setInt(1, roomId);              // room_id = ?
+            stmt.setTimestamp(2, endTs);         // start_time < ? (endTs)
+            stmt.setTimestamp(3, startTs);       // end_time > ? (startTs)
+            stmt.setTimestamp(4, startTs);       // start_time >= ? (startTs)
+            stmt.setTimestamp(5, endTs);         // start_time < ? (endTs)
+
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     return rs.getInt("count") > 0;
@@ -228,9 +216,7 @@ public class BookingDao {
     }
 
     //  UPDATE: Cập nhật phiếu đặt
-    /**
-     * Cập nhật trạng thái phiếu đặt
-     */
+    // Cập nhật trạng thái phiếu đặt (PENDING -> APPROVED -> ASSIGNED)
     public boolean updateBookingStatus(int bookingId, String status) {
         String sql = "UPDATE bookings SET status = ? WHERE id = ?";
         
@@ -248,9 +234,8 @@ public class BookingDao {
         }
     }
 
-    /**
-     * Phân công nhân viên hỗ trợ
-     */
+    // Phân công nhân viên hỗ trợ - cập nhật status thành ASSIGNED
+    // Điều kiện: chỉ APPROVED mới phân công được (không phân công PENDING/REJECTED)
     public boolean assignSupportStaff(int bookingId, int supportStaffId) {
         String sql = "UPDATE bookings SET support_staff_id = ?, status = 'ASSIGNED' WHERE id = ? AND status = 'APPROVED'";
         
@@ -268,9 +253,7 @@ public class BookingDao {
         }
     }
 
-    /**
-     * Cập nhật ghi chú phiếu đặt
-     */
+    // Cập nhật ghi chú phiếu đặt
     public boolean updateNotes(int bookingId, String notes) {
         String sql = "UPDATE bookings SET notes = ? WHERE id = ?";
         
@@ -288,9 +271,7 @@ public class BookingDao {
         }
     }
 
-    /**
-     * Cập nhật trạng thái chuẩn bị và ghi chú chuẩn bị
-     */
+    // Cập nhật trạng thái chuẩn bị và ghi chú chuẩn bị phòng
     public boolean updatePreparationInfo(int bookingId, String preparationStatus, String preparationNote) {
         String sql = "UPDATE bookings SET preparation_status = ?, preparation_note = ? WHERE id = ?";
 
@@ -310,9 +291,7 @@ public class BookingDao {
     }
 
     //  DELETE: Xóa phiếu đặt
-    /**
-     * Xóa phiếu đặt (chỉ khi trạng thái PENDING)
-     */
+    // Xóa phiếu đặt (chỉ khi trạng thái PENDING, đã duyệt/phân công không xóa)
     public boolean deleteBooking(int bookingId) {
         String sql = "DELETE FROM bookings WHERE id = ? AND status = 'PENDING'";
         
@@ -328,29 +307,9 @@ public class BookingDao {
         }
     }
 
-    //  KIỂM TRA
-    /**
-     * Lấy tổng số phiếu đặt
-     */
-    public int getTotalBookings() {
-        String sql = "SELECT COUNT(*) as total FROM bookings";
-        
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
-            
-            if (rs.next()) {
-                return rs.getInt("total");
-            }
-        } catch (SQLException e) {
-            System.out.println(" Lỗi đếm phiếu đặt: " + e.getMessage());
-        }
-        return 0;
-    }
+    //  KIỂM TRA - Các hàm kiểm tra, đếm
 
-    /**
-     * Đếm phiếu đặt theo trạng thái
-     */
+    // Đếm phiếu đặt theo trạng thái
     public int countByStatus(String status) {
         String sql = "SELECT COUNT(*) as total FROM bookings WHERE status = ?";
         
@@ -370,9 +329,8 @@ public class BookingDao {
     }
 
     //  PHƯƠNG THỨC HỖ TRỢ
-    /**
-     * Ánh xạ ResultSet thành đối tượng Booking
-     */
+    // ResultSet thành đối tượng Booking
+    // Lưu ý: xử lý NULL cho supportStaffId, participantCount (vì chưa phân công thì NULL)
     private Booking mapResultSetToBooking(ResultSet rs) throws SQLException {
         int id = rs.getInt("id");
         int userId = rs.getInt("user_id");
@@ -402,5 +360,3 @@ public class BookingDao {
                           participantCount, notes, preparationStatus, preparationNote, createdDate);
     }
 }
-
-

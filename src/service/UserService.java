@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * Lớp Service xử lý logic nghiệp vụ liên quan đến người dùng
- * Bao gồm: đăng ký, đăng nhập, quản lý người dùng
+ * Bao gồm: đăng ký, đăng nhập, quản lý tài khoản
  */
 public class UserService {
     private UserDao userDao;
@@ -17,7 +17,9 @@ public class UserService {
         this.userDao = new UserDao();
     }
 
-    //  ĐĂNG KÝ TÀI KHOẢN
+    // Đăng ký tài khoản mới cho nhân viên
+    // Kiểm tra: username hợp lệ, mật khẩu hợp lệ, không trùng username
+    // Mã hóa mật khẩu bằng SHA-256 trước khi lưu
     /**
      * Đăng ký tài khoản mới cho nhân viên
      * @return true nếu đăng ký thành công
@@ -60,7 +62,12 @@ public class UserService {
         return userDao.addUser(newUser);
     }
 
-    //  ĐĂNG NHẬP
+    // Đăng nhập - kiểm tra username, mật khẩu, trạng thái tài khoản
+    // Trả về: User object nếu đúng, null nếu sai
+    // Lưu ý: phải mã hóa mật khẩu nhập vào rồi so sánh
+    /**
+     * Đăng nhập
+     */
     public User login(String username, String password) {
         if (!ValidationUtil.isNotEmpty(username) || !ValidationUtil.isNotEmpty(password)) {
             System.out.println("Lỗi: Username hoặc mật khẩu không được để trống");
@@ -91,7 +98,7 @@ public class UserService {
         return user;
     }
 
-    // CẬP NHẬT HỒNG SƠ
+    // Cập nhật hồ sơ cá nhân (tên, sdt, phòng ban)
     /**
      * Cập nhật thông tin cá nhân
      */
@@ -109,6 +116,7 @@ public class UserService {
         return userDao.updateUser(user);
     }
 
+    // Đổi mật khẩu - kiểm tra mật khẩu cũ trước, rồi cập nhật mật khẩu mới
     public boolean changePassword(int userId, String oldPassword, String newPassword) {
         User user = userDao.getUserById(userId);
         if (user == null) {
@@ -133,7 +141,11 @@ public class UserService {
         return userDao.changePassword(userId, hashedNewPassword);
     }
 
-    //  QUẢN LÝ NGƯỜI DÙNG (ADMIN ONLY)
+    // Tạo tài khoản Support Staff (Admin only)
+    // Vai trò: SUPPORT_STAFF
+    /**
+     * Tạo tài khoản nhân viên hỗ trợ
+     */
     public boolean createSupportStaffAccount(String username, String password, String fullname,
                                              String phone, String department) {
         if (!ValidationUtil.isValidUsername(username)) {
@@ -157,7 +169,11 @@ public class UserService {
         return userDao.addUser(newUser);
     }
 
-    // Tạo tài khoản Admin
+    // Tạo tài khoản Admin (Admin only)
+    // Vai trò: ADMIN
+    /**
+     * Tạo tài khoản quản trị viên
+     */
     public boolean createAdminAccount(String username, String password, String fullname,
                                       String phone, String department) {
         if (!ValidationUtil.isValidUsername(username)) {
@@ -209,31 +225,5 @@ public class UserService {
         return userDao.usernameExists(username);
     }
 
-    /**
-     * Vô hiệu hóa tài khoản
-     */
-    public boolean deactivateAccount(int userId) {
-        return userDao.updateStatus(userId, "INACTIVE");
-    }
 
-    /**
-     * Kích hoạt tài khoản
-     */
-    public boolean activateAccount(int userId) {
-        return userDao.updateStatus(userId, "ACTIVE");
-    }
-
-    /**
-     * Xóa tài khoản
-     */
-    public boolean deleteAccount(int userId) {
-        return userDao.deleteUser(userId);
-    }
-
-    /**
-     * Đếm tổng số người dùng
-     */
-    public int getTotalUsers() {
-        return userDao.getTotalUsers();
-    }
 }

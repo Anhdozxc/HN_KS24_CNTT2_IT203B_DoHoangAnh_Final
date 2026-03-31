@@ -1,17 +1,20 @@
 package model;
 
 /**
- * Lớp đại diện cho chi tiết thiết bị của một lần đặt phòng
+ * Lớp đại diện cho chi tiết thiết bị trong một phiếu đặt phòng
+ * Mô tả: phiếu đặt nào yêu cầu thiết bị nào, số lượng bao nhiêu
  */
 public class BookingEquipmentDetail {
+    // ID chi tiết (tự tăng)
     private int id;
+    // ID phiếu đặt (foreign key)
     private int bookingId;
+    // ID thiết bị (foreign key)
     private int equipmentId;
+    // Số lượng thiết bị yêu cầu
     private int quantity;
 
     //  CONSTRUCTOR
-    public BookingEquipmentDetail() {
-    }
 
     public BookingEquipmentDetail(int bookingId, int equipmentId, int quantity) {
         this.bookingId = bookingId;
@@ -60,4 +63,3 @@ public class BookingEquipmentDetail {
         this.quantity = quantity;
     }
 }
-

@@ -8,11 +8,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lớp Data Access Object (DAO) quản lý các hoạt động với bảng Rooms
+ * DAO quản lý bảng Rooms - CRUD (Create, Read, Update, Delete)
+ * Xử lý tất cả thao tác database với phòng họp
  */
 public class RoomDao {
 
-    //  CREATE: Thêm phòng
+    // CREATE: Thêm phòng
+    // Thêm phòng mới vào database
     /**
      * Thêm phòng mới vào database
      */
@@ -38,6 +40,7 @@ public class RoomDao {
     }
 
     // READ: Lấy thông tin phòng
+    // Lấy phòng theo ID
     /**
      * Lấy phòng theo ID
      */
@@ -59,6 +62,7 @@ public class RoomDao {
         return null;
     }
 
+    // Lấy phòng theo tên (tìm kiếm)
     /**
      * Lấy phòng theo tên
      */
@@ -80,6 +84,7 @@ public class RoomDao {
         return null;
     }
 
+    // Lấy tất cả phòng, sắp xếp theo tên
     /**
      * Lấy tất cả phòng
      */
@@ -100,6 +105,7 @@ public class RoomDao {
         return rooms;
     }
 
+    // Lấy phòng theo trạng thái (AVAILABLE, MAINTENANCE)
     /**
      * Lấy phòng theo trạng thái
      */
@@ -122,6 +128,7 @@ public class RoomDao {
         return rooms;
     }
 
+    // Lấy phòng khả dụng (status = AVAILABLE)
     /**
      * Lấy phòng khả dụng
      */
@@ -129,6 +136,7 @@ public class RoomDao {
         return getRoomsByStatus("AVAILABLE");
     }
 
+    // Lấy phòng theo sức chứa tối thiểu (dùng để tìm phòng phù hợp)
     /**
      * Lấy phòng theo sức chứa
      */
@@ -151,7 +159,8 @@ public class RoomDao {
         return rooms;
     }
 
-    //  UPDATE: Cập nhật thông tin phòng
+    // UPDATE: Cập nhật thông tin phòng
+    // Cập nhật toàn bộ thông tin phòng
     /**
      * Cập nhật thông tin phòng
      */
@@ -177,6 +186,7 @@ public class RoomDao {
         }
     }
 
+    // Cập nhật trạng thái phòng (AVAILABLE -> MAINTENANCE hoặc ngược lại)
     /**
      * Cập nhật trạng thái phòng
      */
@@ -197,7 +207,8 @@ public class RoomDao {
         }
     }
 
-    //  DELETE: Xóa phòng
+    // DELETE: Xóa phòng
+    // Xóa phòng khỏi database
     /**
      * Xóa phòng theo ID
      */
@@ -216,7 +227,8 @@ public class RoomDao {
         }
     }
 
-    //  KIỂM TRA
+    // KIỂM TRA
+    // Kiểm tra tên phòng đã tồn tại chưa (check trùng lặp)
     /**
      * Kiểm tra tên phòng đã tồn tại chưa
      */
@@ -224,6 +236,7 @@ public class RoomDao {
         return getRoomByName(name) != null;
     }
 
+    // Lấy tổng số phòng
     /**
      * Lấy tổng số phòng
      */
@@ -243,27 +256,7 @@ public class RoomDao {
         return 0;
     }
 
-    //  PHƯƠNG THỨC HỖ TRỢ
-    /**
-     * Ánh xạ ResultSet thành đối tượng Room
-     */
-    private Room mapResultSetToRoom(ResultSet rs) throws SQLException {
-        int id = rs.getInt("id");
-        String name = rs.getString("name");
-        int capacity = rs.getInt("capacity");
-        String location = rs.getString("location");
-        String fixedEquipment = rs.getString("fixed_equipment");
-        String status = rs.getString("status");
-        
-        Timestamp ts = rs.getTimestamp("created_date");
-        LocalDateTime createdDate = null;
-        if (ts != null) {
-            createdDate = ts.toLocalDateTime();
-        }
-        
-        return new Room(id, name, capacity, location, fixedEquipment, status, createdDate);
-    }
-
+    // Tìm kiếm phòng theo tên (từ khóa từng phần)
     /**
      * Tìm kiếm phòng theo tên (sử dụng LIKE)
      */
@@ -284,5 +277,27 @@ public class RoomDao {
             System.out.println(" Lỗi tìm kiếm phòng: " + e.getMessage());
         }
         return rooms;
+    }
+
+    // PHƯƠNG THỨC HỖ TRỢ
+    // Ánh xạ ResultSet thành đối tượng Room
+    /**
+     * Ánh xạ ResultSet thành đối tượng Room
+     */
+    private Room mapResultSetToRoom(ResultSet rs) throws SQLException {
+        int id = rs.getInt("id");
+        String name = rs.getString("name");
+        int capacity = rs.getInt("capacity");
+        String location = rs.getString("location");
+        String fixedEquipment = rs.getString("fixed_equipment");
+        String status = rs.getString("status");
+        
+        Timestamp ts = rs.getTimestamp("created_date");
+        LocalDateTime createdDate = null;
+        if (ts != null) {
+            createdDate = ts.toLocalDateTime();
+        }
+        
+        return new Room(id, name, capacity, location, fixedEquipment, status, createdDate);
     }
 }

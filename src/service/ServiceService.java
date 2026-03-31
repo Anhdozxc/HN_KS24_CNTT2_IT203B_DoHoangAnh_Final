@@ -7,6 +7,8 @@ import java.util.List;
 
 /**
  * Lớp Service xử lý logic liên quan đến quản lý dịch vụ
+ * Dịch vụ: nước, trà, bánh, vệ sinh, đồ ăn...
+ * Quản lý: thêm, cập nhật giá, cập nhật trạng thái
  */
 public class ServiceService {
     private ServiceDao serviceDao;
@@ -15,31 +17,7 @@ public class ServiceService {
         this.serviceDao = new ServiceDao();
     }
 
-    //  THÊM DỊCH VỤ
-    /**
-     * Thêm dịch vụ mới
-     */
-    public boolean addService(String name, double price, String description) {
-        // Kiểm tra hợp lệ
-        if (!ValidationUtil.isNotEmpty(name)) {
-            System.out.println("Lỗi: Tên dịch vụ không được để trống");
-            return false;
-        }
-        
-        if (!ValidationUtil.isPositiveDouble(price)) {
-            System.out.println("Lỗi: Giá dịch vụ phải lớn hơn 0");
-            return false;
-        }
-        
-        // Kiểm tra tên dịch vụ đã tồn tại
-        if (serviceDao.serviceNameExists(name)) {
-            System.out.println("Lỗi: Tên dịch vụ đã tồn tại!");
-            return false;
-        }
-        
-        Service newService = new Service(name, price, description);
-        return serviceDao.addService(newService);
-    }
+    // THÊM DỊCH VỤ
 
     /**
      * Thêm dịch vụ mới với trạng thái
@@ -100,7 +78,7 @@ public class ServiceService {
     }
 
     /**
-     * Cập nhật trạng thái dịch vụ
+     * Cập nhật trạng thái dịch vụ (ACTIVE, INACTIVE)
      */
     public boolean updateServiceStatus(int serviceId, String status) {
         return serviceDao.updateStatus(serviceId, status);
@@ -122,17 +100,24 @@ public class ServiceService {
     }
 
     /**
-     * Lấy dịch vụ theo tên
+     * Lấy dịch vụ theo tên (tìm kiếm)
      */
     public Service getServiceByName(String name) {
         return serviceDao.getServiceByName(name);
     }
 
     /**
-     * Lấy dịch vụ hoạt động (ACTIVE)
+     * Lấy dịch vụ đang hoạt động (ACTIVE)
      */
     public List<Service> getActiveServices() {
         return serviceDao.getActiveServices();
+    }
+
+    /**
+     * Lấy dịch vụ theo trạng thái
+     */
+    public List<Service> getServicesByStatus(String status) {
+        return serviceDao.getServicesByStatus(status);
     }
 
     //  XÓA DỊCH VỤ
@@ -141,6 +126,13 @@ public class ServiceService {
      */
     public boolean deleteService(int serviceId) {
         return serviceDao.deleteService(serviceId);
+    }
+
+    /**
+     * Kiểm tra tên dịch vụ đã tồn tại
+     */
+    public boolean serviceNameExists(String name) {
+        return serviceDao.serviceNameExists(name);
     }
 
     /**

@@ -8,11 +8,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lớp Data Access Object (DAO) quản lý các hoạt động với bảng Equipment
+ * DAO quản lý bảng Equipment - CRUD (Create, Read, Update, Delete)
+ * Xử lý tất cả thao tác database với thiết bị di động
  */
 public class EquipmentDao {
 
-    //  CREATE: Thêm thiết bị
+    // CREATE: Thêm thiết bị
+    // Thêm thiết bị mới vào database
     /**
      * Thêm thiết bị mới vào database
      */
@@ -36,7 +38,8 @@ public class EquipmentDao {
         }
     }
 
-    //  READ: Lấy thông tin thiết bị
+    // READ: Lấy thông tin thiết bị
+    // Lấy thiết bị theo ID
     /**
      * Lấy thiết bị theo ID
      */
@@ -58,6 +61,7 @@ public class EquipmentDao {
         return null;
     }
 
+    // Lấy thiết bị theo tên (tìm kiếm)
     /**
      * Lấy thiết bị theo tên
      */
@@ -79,6 +83,7 @@ public class EquipmentDao {
         return null;
     }
 
+    // Lấy tất cả thiết bị, sắp xếp theo tên
     /**
      * Lấy tất cả thiết bị
      */
@@ -99,6 +104,7 @@ public class EquipmentDao {
         return equipmentList;
     }
 
+    // Lấy thiết bị theo trạng thái (ACTIVE, INACTIVE)
     /**
      * Lấy thiết bị theo trạng thái
      */
@@ -121,6 +127,7 @@ public class EquipmentDao {
         return equipmentList;
     }
 
+    // Lấy thiết bị khả dụng (status = ACTIVE)
     /**
      * Lấy thiết bị khả dụng
      */
@@ -128,7 +135,8 @@ public class EquipmentDao {
         return getEquipmentByStatus("ACTIVE");
     }
 
-    //  UPDATE: Cập nhật thông tin thiết bị
+    // UPDATE: Cập nhật thông tin thiết bị
+    // Cập nhật toàn bộ thông tin thiết bị
     /**
      * Cập nhật thông tin thiết bị
      */
@@ -153,6 +161,7 @@ public class EquipmentDao {
         }
     }
 
+    // Cập nhật số lượng khả dụng (direct update)
     /**
      * Cập nhật số lượng khả dụng
      */
@@ -173,6 +182,8 @@ public class EquipmentDao {
         }
     }
 
+    // Giảm số lượng khả dụng (khi mượn thiết bị)
+    // Điều kiện: available_quantity >= quantity mới trừ được
     /**
      * Giảm số lượng khả dụng
      */
@@ -195,6 +206,7 @@ public class EquipmentDao {
         }
     }
 
+    // Tăng số lượng khả dụng (khi trả thiết bị)
     /**
      * Tăng số lượng khả dụng
      */
@@ -215,6 +227,7 @@ public class EquipmentDao {
         }
     }
 
+    // Cập nhật trạng thái thiết bị (ACTIVE -> INACTIVE)
     /**
      * Cập nhật trạng thái thiết bị
      */
@@ -235,7 +248,8 @@ public class EquipmentDao {
         }
     }
 
-    // =DELETE: Xóa thiết bị
+    // DELETE: Xóa thiết bị
+    // Xóa thiết bị khỏi database
     /**
      * Xóa thiết bị theo ID
      */
@@ -254,7 +268,8 @@ public class EquipmentDao {
         }
     }
 
-    //  KIỂM TRA
+    // KIỂM TRA
+    // Kiểm tra tên thiết bị đã tồn tại chưa (check trùng lặp)
     /**
      * Kiểm tra tên thiết bị đã tồn tại chưa
      */
@@ -262,6 +277,7 @@ public class EquipmentDao {
         return getEquipmentByName(name) != null;
     }
 
+    // Lấy tổng số thiết bị
     /**
      * Lấy tổng số thiết bị
      */
@@ -281,7 +297,8 @@ public class EquipmentDao {
         return 0;
     }
 
-    //  PHƯƠNG THỨC HỖ TRỢ
+    // PHƯƠNG THỨC HỖ TRỢ
+    // Ánh xạ ResultSet thành đối tượng Equipment
     /**
      * Ánh xạ ResultSet thành đối tượng Equipment
      */
@@ -301,5 +318,3 @@ public class EquipmentDao {
         return new Equipment(id, name, totalQuantity, availableQuantity, status, createdDate);
     }
 }
-
-
